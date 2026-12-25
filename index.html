@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anahí, la Navidad es para ti</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0f172a;
+      --red-velvet: #8b1e24;
+      --red-bright: #b91c1c;
+      --gold: #f5d076;
+      --gold-dark: #c9973e;
+      --cream: #fdf6ec;
+      --paper: #fffaf2;
+      --text-dark: #2c1e16;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 45%, #1c0b0e 100%);
+      color: var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Nieve */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Luces navideñas superiores */
+    .fairy-lights {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      justify-content: space-around;
+      padding: 0 10px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .bulb {
+      width: 12px;
+      height: 18px;
+      border-radius: 50% 50% 45% 45%;
+      margin-top: 6px;
+      position: relative;
+      animation: twinkle 2.2s infinite ease-in-out alternate;
+    }
+
+    .bulb::before {
+      content: '';
+      position: absolute;
+      top: -6px;
+      left: 3px;
+      width: 6px;
+      height: 6px;
+      background: #2b2b2b;
+      border-radius: 2px;
+    }
+
+    .bulb:nth-child(4n+1) { background: #ffdf73; box-shadow: 0 0 14px #ffdf73; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #ff6b6b; box-shadow: 0 0 14px #ff6b6b; animation-delay: 0.6s; }
+    .bulb:nth-child(4n+3) { background: #7dd3fc; box-shadow: 0 0 14px #7dd3fc; animation-delay: 1.1s; }
+    .bulb:nth-child(4n+4) { background: #86efac; box-shadow: 0 0 14px #86efac; animation-delay: 1.6s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    /* Barra superior */
+    .top-controls {
+      position: fixed;
+      top: 28px;
+      right: 18px;
+      z-index: 50;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn-control {
+      background: rgba(15, 23, 42, 0.72);
+      color: var(--gold);
+      border: 1px solid rgba(245, 208, 118, 0.45);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.25s ease;
+    }
+
+    .btn-control:hover {
+      background: rgba(245, 208, 118, 0.18);
+      transform: translateY(-1px);
+    }
+
+    /* Pantallas */
+    .screen {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      width: 100%;
+      padding: 80px 20px 60px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.8s ease forwards;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Bienvenida */
+    .welcome-card {
+      text-align: center;
+      max-width: 680px;
+      padding: 46px 32px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(245, 208, 118, 0.28);
+      border-radius: 28px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .tag-date {
+      display: inline-block;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: rgba(185, 28, 28, 0.35);
+      border: 1px solid rgba(245, 208, 118, 0.4);
+      color: var(--gold);
+      font-size: 0.92rem;
+      letter-spacing: 0.5px;
+      margin-bottom: 18px;
+    }
+
+    .welcome-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.8rem, 7vw, 4.6rem);
+      color: var(--gold);
+      line-height: 1.15;
+      margin-bottom: 16px;
+      text-shadow: 0 4px 18px rgba(245, 208, 118, 0.25);
+    }
+
+    .welcome-sub {
+      font-size: 1.02rem;
+      color: #e2e8f0;
+      line-height: 1.7;
+      margin-bottom: 30px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #c9973e 0%, #f5d076 50%, #c9973e 100%);
+      color: #2c1e16;
+      border: none;
+      padding: 14px 32px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(245, 208, 118, 0.35);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 14px 36px rgba(245, 208, 118, 0.5);
+    }
+
+    /* Galería Polaroid */
+    .gallery-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .gallery-header h2 {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(2.3rem, 5vw, 3.6rem);
+      color: var(--gold);
+    }
+
+    .polaroid-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 28px;
+      max-width: 1100px;
+      width: 100%;
+      margin-bottom: 36px;
+    }
+
+    .polaroid {
+      background: var(--paper);
+      color: var(--text-dark);
+      width: 280px;
+      padding: 14px 14px 22px;
+      border-radius: 6px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+      position: relative;
+    }
+
+    .polaroid:nth-child(odd) { transform: rotate(-2.5deg); }
+    .polaroid:nth-child(even) { transform: rotate(2.2deg); }
+
+    .polaroid:hover {
+      transform: rotate(0deg) scale(1.05);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
+      z-index: 5;
+    }
+
+    .photo-frame {
+      width: 100%;
+      height: 260px;
+      background: #e5e7eb;
+      overflow: hidden;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .polaroid-caption {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 0.98rem;
+      text-align: center;
+      margin-top: 14px;
+      line-height: 1.45;
+      min-height: 44px;
+    }
+
+    .gallery-actions {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--cream);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 12px 24px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    /* Sobre y Carta */
+    .envelope-container {
+      perspective: 1000px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      width: 100%;
+      max-width: 640px;
+    }
+
+    .envelope {
+      position: relative;
+      width: 320px;
+      height: 210px;
+      background: var(--red-velvet);
+      border-radius: 8px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .envelope:hover {
+      transform: translateY(-4px);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 160px solid transparent;
+      border-right: 160px solid transparent;
+      border-top: 120px solid #a8252c;
+      transform-origin: top;
+      transition: transform 0.7s ease;
+      z-index: 3;
+    }
+
+    .envelope.open .envelope-flap {
+      transform: rotateX(180deg);
+    }
+
+    .seal {
+      position: absolute;
+      top: 98px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fde68a, #c9973e);
+      color: #6b151a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      z-index: 4;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      transition: opacity 0.4s ease;
+    }
+
+    .envelope.open .seal {
+      opacity: 0;
+    }
+
+    .letter-paper {
+      width: 100%;
+      background: var(--paper);
+      color: var(--text-dark);
+      border-radius: 14px;
+      padding: 36px 32px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(201, 151, 62, 0.35);
+      display: none;
+      animation: unfold 0.7s ease forwards;
+    }
+
+    .letter-paper.visible {
+      display: block;
+    }
+
+    @keyframes unfold {
+      from { opacity: 0; transform: translateY(20px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .letter-header {
+      text-align: center;
+      color: var(--red-velvet);
+      font-size: 0.9rem;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .letter-title {
+      font-family: 'Great Vibes', cursive;
+      font-size: 2.5rem;
+      color: #7f1d1d;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .letter-body {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.08rem;
+      line-height: 1.85;
+      white-space: pre-line;
+      text-align: left;
+    }
+
+    footer {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 18px;
+      font-size: 0.8rem;
+      color: rgba(253, 246, 236, 0.6);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <div class="fairy-lights" id="fairy-lights"></div>
+
+  <div class="top-controls">
+    <button class="btn-control" id="toggle-music-btn">Música: Off</button>
+  </div>
+
+  <!-- Pantalla 1: Bienvenida -->
+  <section class="screen active" id="screen-welcome">
+    <div class="welcome-card">
+      <div class="tag-date">Anahí, la Navidad es para ti</div>
+      <h1 class="welcome-title">Feliz Navidad, mi amor</h1>
+      <p class="welcome-sub">
+        Preparé este pequeño rincón con algunos de nuestros recuerdos favoritos y unas palabras que quería regalarte esta noche.
+      </p>
+      <button class="btn-primary" id="btn-start">Abrir tu regalo</button>
+    </div>
+  </section>
+
+  <!-- Pantalla 2: Galería de Fotos -->
+  <section class="screen" id="screen-gallery">
+    <div class="gallery-header">
+      <h2>Nuestros momentos favoritos</h2>
+      <p>Cada foto guarda una historia que quiero seguir escribiendo contigo.</p>
+    </div>
+
+    <div class="polaroid-grid" id="polaroid-grid">
+      <div class="polaroid">
+        <div class="photo-frame">
+          <img src="33005.jpg" alt="Nosotros juntos" />
+        </div>
+        <div class="polaroid-caption">“El mejor regalo es estar siempre juntos”</div>
+      </div>
+
+      <div class="polaroid">
+        <div class="photo-frame">
+          <img src="32949.jpg" alt="Anahí" />
+        </div>
+        <div class="polaroid-caption">“Tus ojos iluminan mi vida, jamás quiero dejar de verlos”</div>
+      </div>
+
+      <div class="polaroid">
+        <div class="photo-frame">
+          <img src="32884.jpg" alt="Momentos juntos" />
+        </div>
+        <div class="polaroid-caption">“Cada momento a tu lado es lo mejor que me pasó”</div>
+      </div>
+    </div>
+
+    <div class="gallery-actions">
+      <button class="btn-secondary" id="btn-back-welcome">Volver</button>
+      <button class="btn-primary" id="btn-to-letter">Ir a tu carta</button>
+    </div>
+  </section>
+
+  <!-- Pantalla 3: Sobre y Carta Final -->
+  <section class="screen" id="screen-letter">
+    <div class="envelope-container">
+      <div class="envelope" id="envelope" title="Haz clic para abrir el sobre">
+        <div class="envelope-flap"></div>
+        <div class="seal">❤</div>
+      </div>
+      <p id="envelope-hint">Toca el sobre dorado para leer tu carta</p>
+
+      <div class="letter-paper" id="letter-paper">
+        <div class="letter-header">Anahí, la Navidad es para ti</div>
+        <h3 class="letter-title">Para ti, en esta Navidad</h3>
+        <div class="letter-body">Mi querida Anahí,
+
+Agradezco a Dios por darme la oportunidad de poder pasar otra Navidad contigo, y seguir recibiendo todo tu amor, cariño, abrazos y besos.
+
+Cada momento es especial y jamás quisiera cambiarlo por nada, porque cada segundo, minuto, lo que sea, lo disfruto porque es a tu lado.
+
+No importa qué sea, solo quiero que estés conmigo siempre. Te amo &lt;3
+
+Feliz Navidad, mi hermosa niña.</div>
+      </div>
+
+      <button class="btn-secondary" id="btn-back-gallery">Volver a las fotos</button>
+    </div>
+  </section>
+
+  <footer>Hecho con todo mi cariño para esta Navidad</footer>
+
+  <script>
+    // Luces
+    const lightsContainer = document.getElementById('fairy-lights');
+    for (let i = 0; i < 18; i++) {
+      const bulb = document.createElement('div');
+      bulb.className = 'bulb';
+      lightsContainer.appendChild(bulb);
+    }
+
+    // Nieve en canvas
+    const canvas = document.getElementById('snow-canvas');
+    const ctx = canvas.getContext('2d');
+    let snowflakes = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    for (let i = 0; i < 85; i++) {
+      snowflakes.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 3.2 + 1,
+        d: Math.random() * 0.8 + 0.3
+      });
+    }
+
+    function drawSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+      ctx.beginPath();
+      for (const f of snowflakes) {
+        ctx.moveTo(f.x, f.y);
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
+      }
+      ctx.fill();
+      for (const f of snowflakes) {
+        f.y += f.d;
+        f.x += Math.sin(f.y * 0.01) * 0.4;
+        if (f.y > canvas.height) {
+          f.y = -5;
+          f.x = Math.random() * canvas.width;
+        }
+      }
+      requestAnimationFrame(drawSnow);
+    }
+    drawSnow();
+
+    // Navegación
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    document.getElementById('btn-start').addEventListener('click', () => showScreen('screen-gallery'));
+    document.getElementById('btn-back-welcome').addEventListener('click', () => showScreen('screen-welcome'));
+    document.getElementById('btn-to-letter').addEventListener('click', () => showScreen('screen-letter'));
+    document.getElementById('btn-back-gallery').addEventListener('click', () => showScreen('screen-gallery'));
+
+    // Sobre y Carta
+    const envelope = document.getElementById('envelope');
+    const letterPaper = document.getElementById('letter-paper');
+    const envelopeHint = document.getElementById('envelope-hint');
+
+    envelope.addEventListener('click', () => {
+      envelope.classList.toggle('open');
+      if (envelope.classList.contains('open')) {
+        letterPaper.classList.add('visible');
+        envelopeHint.textContent = '¡Feliz Navidad!';
+      } else {
+        letterPaper.classList.remove('visible');
+        envelopeHint.textContent = 'Toca el sobre dorado para leer tu carta';
+      }
+    });
+
+    // Cajita de música suave con Web Audio API
+    let audioCtx = null;
+    let musicInterval = null;
+    let musicPlaying = false;
+    const toggleMusicBtn = document.getElementById('toggle-music-btn');
+    const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 783.99];
+    let noteIndex = 0;
+
+    function playNote(freq) {
+      if (!audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.06, audioCtx.currentTime + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.9);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.95);
+    }
+
+    toggleMusicBtn.addEventListener('click', () => {
+      if (!musicPlaying) {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        musicPlaying = true;
+        toggleMusicBtn.textContent = 'Música: On';
+        playNote(notes[noteIndex % notes.length]);
+        noteIndex++;
+        musicInterval = setInterval(() => {
+          playNote(notes[noteIndex % notes.length]);
+          noteIndex++;
+        }, 700);
+      } else {
+        musicPlaying = false;
+        toggleMusicBtn.textContent = 'Música: Off';
+        clearInterval(musicInterval);
+      }
+    });
+  </script>
+</body>
+</html>
